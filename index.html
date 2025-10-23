@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso de CSS - Code Lingua</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+     :root {
+         --background: #1a1b26;
+         --foreground: #a9b1d6;
+         --card-background: #24283b;
+         --border: #414868;
+         --accent: #7aa2f7;
+         --accent-dark: #5a7edb;
+         --green: #9ece6a;
+         --yellow: #e0af68;
+         --red: #f7768e;
+         --font-sans: 'Inter', sans-serif;
+         --font-mono: 'JetBrains Mono', monospace;
+     }
+
+     body {
+         color: var(--foreground);
+         font-family: var(--font-sans);
+         margin: 0;
+         padding: 0;
+         position: relative;
+         overflow-x: hidden;
+         user-select: none; /* Prevenir selección de texto */
+     }
+
+     /* Fondo animado */
+     .background-container {
+         position: fixed;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         z-index: -1;
+         transition: opacity 0.5s ease;
+     }
+
+     .background-day, .background-night {
+         position: absolute;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         background-size: cover;
+         background-position: center;
+         opacity: 0;
+         transition: opacity 1s ease;
+     }
+
+     .background-day {
+         background-image: url('https://i.pinimg.com/originals/71/f1/b9/71f1b924a56150104ec16828f2d31b7f.gif');
+     }
+
+     .background-night {
+         background-image: url('https://i.pinimg.com/originals/4c/23/98/4c2398e6be397bb08b5cb70b2192d730.gif');
+     }
+
+     .dark .background-night {
+         opacity: 1;
+     }
+
+     .background-day {
+         opacity: 1;
+     }
+
+     .content-box {
+         background-color: rgba(36, 40, 59, 0.85);
+         border: 1px solid var(--border);
+         border-radius: 15px;
+         padding: 2rem;
+         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+         backdrop-filter: blur(10px);
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         min-height: calc(100vh - 4rem);
+         margin: 2rem;
+     }
+
+     /* Index Page Styles */
+     .main-container {
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         justify-content: center;
+         min-height: calc(100vh - 4rem);
+         text-align: center;
+     }
+
+     .main-title {
+         font-size: 5rem;
+         font-weight: bold;
+         color: var(--accent);
+         text-shadow: 0 0 15px var(--accent);
+         margin-bottom: 1rem;
+     }
+
+     .main-subtitle {
+         font-size: 1.5rem;
+         margin-bottom: 3rem;
+         max-width: 600px;
+     }
+
+     .course-grid {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+         gap: 2.5rem;
+         width: 100%;
+         max-width: 1400px;
+         padding: 2rem 0;
+         justify-items: center;
+     }
+
+     .course-card-link {
+         text-decoration: none;
+     }
+
+     .course-card {
+         background: linear-gradient(135deg, var(--card-background) 0%, rgba(65, 72, 104, 0.5) 100%);
+         border: 1px solid var(--border);
+         border-radius: 20px;
+         padding: 2.5rem;
+         transition: all 0.4s ease;
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         gap: 1.5rem;
+         position: relative;
+         overflow: hidden;
+     }
+
+     .course-card::before {
+         content: '';
+         position: absolute;
+         top: 0;
+         left: 0;
+         right: 0;
+         bottom: 0;
+         background: linear-gradient(135deg, rgba(122, 162, 247, 0.1) 0%, rgba(158, 206, 106, 0.1) 100%);
+         opacity: 0;
+         transition: opacity 0.4s ease;
+         border-radius: 20px;
+     }
+
+     .course-card:hover {
+         transform: translateY(-15px) scale(1.05);
+         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(122, 162, 247, 0.3);
+         border-color: var(--accent);
+     }
+
+     .course-card:hover::before {
+         opacity: 1;
+     }
+
+     .course-icon {
+         font-size: 4rem;
+         color: var(--accent);
+         transition: transform 0.3s ease, color 0.3s ease;
+         z-index: 1;
+     }
+
+     .course-card:hover .course-icon {
+         transform: scale(1.1);
+         color: var(--yellow);
+     }
+
+     .course-title {
+         font-size: 1.5rem;
+         font-weight: 600;
+         color: var(--foreground);
+         z-index: 1;
+         transition: color 0.3s ease;
+     }
+
+     .course-card:hover .course-title {
+         color: var(--yellow);
+     }
+
+     .course-description {
+         color: var(--foreground);
+         opacity: 0.7;
+         z-index: 1;
+         transition: opacity 0.3s ease;
+     }
+
+     .course-card:hover .course-description {
+         opacity: 1;
+     }
+
+     /* Course Page Styles */
+     .panel {
+         display: none;
+         animation: fadeIn 0.5s ease;
+         width: 100%;
+     }
+
+     .panel.active {
+         display: flex;
+     }
+
+     @keyframes fadeIn {
+         from {
+             opacity: 0;
+             transform: scale(0.98);
+         }
+         to {
+             opacity: 1;
+             transform: scale(1);
+         }
+     }
+
+     .code-block {
+         background-color: #1e1e2e;
+         border: 1px solid var(--border);
+         color: #c0caf5;
+         font-family: var(--font-mono);
+         border-radius: 8px;
+         margin-top: 1rem;
+     }
+
+     .console {
+         background-color: #000;
+         color: #0f0;
+         font-family: var(--font-mono);
+         border-radius: 8px;
+         margin-top: 1rem;
+         padding: 1rem;
+         border: 1px solid #333;
+     }
+
+     .console pre {
+         margin: 0;
+         white-space: pre-wrap;
+         word-wrap: break-word;
+     }
+
+     .code-block-header {
+         background-color: var(--border);
+         padding: 0.5rem 1rem;
+         display: flex;
+         align-items: center;
+         gap: 0.5rem;
+     }
+
+     .code-block-header span {
+         width: 12px;
+         height: 12px;
+         border-radius: 50%;
+     }
+
+     .code-block-header .bg-red-500 { background-color: var(--red); }
+     .code-block-header .bg-yellow-500 { background-color: var(--yellow); }
+     .code-block-header .bg-green-500 { background-color: var(--green); }
+
+     pre {
+         margin: 0;
+         padding: 1rem;
+         white-space: pre-wrap;
+         word-wrap: break-word;
+     }
+
+     .code-block .language-html .tag,
+     .code-block .language-css .at-rule,
+     .code-block .language-javascript .keyword {
+         color: var(--accent);
+     }
+
+     .code-block .language-html .string,
+     .code-block .language-css .string,
+     .code-block .language-javascript .string {
+         color: var(--green);
+     }
+
+     .code-block .language-css .property,
+     .code-block .language-javascript .property {
+         color: var(--yellow);
+     }
+
+     .code-block .language-html .comment,
+     .code-block .language-css .comment,
+     .code-block .language-javascript .comment {
+         color: #5c6370;
+     }
+
+     .btn-primary {
+         background-color: var(--accent);
+         color: white;
+         padding: 0.75rem 1.5rem;
+         border-radius: 8px;
+         font-weight: 600;
+         border: none;
+         cursor: pointer;
+         transition: background-color 0.2s;
+     }
+
+     .btn-primary:hover {
+         background-color: var(--accent-dark);
+     }
+
+     .btn-primary:disabled {
+         opacity: 0.5;
+         cursor: not-allowed;
+     }
+
+     .quiz-option {
+         border: 2px solid var(--border);
+         background-color: transparent;
+         color: var(--foreground);
+         padding: 1rem;
+         border-radius: 8px;
+         cursor: pointer;
+         transition: all 0.2s;
+         text-align: left;
+         width: 100%;
+     }
+
+     .quiz-option:hover:not(.disabled) {
+         border-color: var(--accent);
+         background-color: rgba(122, 162, 247, 0.1);
+     }
+
+     .quiz-option.correct {
+         border-color: var(--green);
+         background-color: rgba(158, 206, 106, 0.1);
+         color: var(--green);
+     }
+
+     .quiz-option.incorrect {
+         border-color: var(--red);
+         background-color: rgba(247, 118, 142, 0.1);
+         color: var(--red);
+     }
+
+     .quiz-option.disabled {
+         pointer-events: none;
+         opacity: 0.7;
+     }
+
+     .level-node {
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         position: relative;
+         cursor: pointer;
+     }
+
+     .level-icon-wrapper {
+         width: 64px;
+         height: 64px;
+         border-radius: 50%;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         border: 3px solid;
+         transition: all 0.3s ease;
+     }
+
+     .level-number {
+         margin-top: 8px;
+         font-weight: 600;
+         font-size: 0.9rem;
+     }
+
+     .level-node.locked .level-icon-wrapper {
+         border-color: var(--border);
+         color: var(--border);
+         background-color: transparent;
+     }
+
+     .level-node.unlocked .level-icon-wrapper {
+         border-color: var(--accent);
+         color: var(--accent);
+     }
+
+     .level-node.unlocked:hover .level-icon-wrapper {
+         background-color: var(--accent);
+         color: var(--card-background);
+         transform: scale(1.1);
+     }
+
+     .level-node.completed .level-icon-wrapper {
+         border-color: var(--green);
+         background-color: var(--green);
+         color: var(--card-background);
+     }
+
+     #level-grid {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+         gap: 32px 16px;
+         width: 100%;
+         max-width: 60rem;
+         margin: 0 auto;
+     }
+
+     .progress-bar-bg {
+         background-color: var(--border);
+         border-radius: 9999px;
+         height: 0.625rem;
+     }
+
+     .progress-bar-fill {
+         background-color: var(--accent);
+         height: 0.625rem;
+         border-radius: 9999px;
+     }
+
+     .hidden {
+         display: none;
+     }
+
+     /* Estilos para el contenido de la lección */
+     .lesson-content h3 {
+         color: var(--accent);
+         margin-top: 1.5rem;
+         margin-bottom: 0.5rem;
+     }
+
+     .lesson-content ul, .lesson-content ol {
+         margin-left: 1.5rem;
+         margin-bottom: 1rem;
+     }
+
+     .lesson-content li {
+         margin-bottom: 0.5rem;
+     }
+
+     .lesson-content code {
+         background-color: rgba(122, 162, 247, 0.1);
+         color: var(--accent);
+         padding: 0.2rem 0.4rem;
+         border-radius: 4px;
+         font-family: var(--font-mono);
+         font-size: 0.9em;
+     }
+
+     .lesson-content strong {
+         color: var(--yellow);
+     }
+
+     .lesson-content p {
+         margin-bottom: 1rem;
+         line-height: 1.6;
+     }
+
+     /* Timer styles */
+     .timer-container {
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         margin-bottom: 1rem;
+     }
+
+     .timer-circle {
+         width: 60px;
+         height: 60px;
+         border-radius: 50%;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         border: 3px solid var(--accent);
+         position: relative;
+     }
+
+     .timer-text {
+         font-size: 1.2rem;
+         font-weight: bold;
+         color: var(--accent);
+     }
+
+     .timer-warning {
+         animation: pulse 1s infinite;
+         border-color: var(--yellow);
+     }
+
+     .timer-danger {
+         animation: pulse 0.5s infinite;
+         border-color: var(--red);
+     }
+
+     @keyframes pulse {
+         0% { opacity: 1; }
+         50% { opacity: 0.7; }
+         100% { opacity: 1; }
+     }
+
+     /* Final results panel */
+     .final-results {
+         text-align: center;
+         max-width: 600px;
+         margin: 0 auto;
+     }
+
+     .final-results h2 {
+         font-size: 2.5rem;
+         margin-bottom: 1.5rem;
+         color: var(--accent);
+     }
+
+     .final-results p {
+         font-size: 1.2rem;
+         margin-bottom: 1rem;
+     }
+
+     .final-score {
+         font-size: 3rem;
+         font-weight: bold;
+         color: var(--green);
+         margin: 1.5rem 0;
+     }
+
+     .level-score {
+         display: flex;
+         justify-content: space-between;
+         margin-bottom: 0.5rem;
+         padding: 0.5rem 1rem;
+         background-color: rgba(255, 255, 255, 0.05);
+         border-radius: 8px;
+     }
+
+     .level-score .score {
+         font-weight: bold;
+     }
+
+     .level-score.passed .score {
+         color: var(--green);
+     }
+
+     .level-score.failed .score {
+         color: var(--red);
+     }
+
+     .certificate {
+         margin-top: 2rem;
+         padding: 2rem;
+         border: 2px solid var(--accent);
+         border-radius: 12px;
+         background: linear-gradient(135deg, rgba(122, 162, 247, 0.1) 0%, rgba(36, 40, 59, 0.9) 100%);
+     }
+
+     .certificate h3 {
+         color: var(--yellow);
+         margin-bottom: 1rem;
+     }
+
+     .certificate p {
+         font-size: 1rem;
+         margin-bottom: 0.5rem;
+     }
+
+     /* Prevenir selección de texto en preguntas */
+     .no-select {
+         user-select: none;
+         -webkit-user-select: none;
+         -moz-user-select: none;
+         -ms-user-select: none;
+     }
+    </style>
+</head>
+
+<body>
+    
+    <!-- Fondo animado -->
+    <div class="background-container">
+        <div class="background-day"></div>
+        <div class="background-night"></div>
+    </div>
+    <div class="content-box">
+        <div id="level-selection-panel" class="panel active flex-col items-center justify-center p-8">
+            <a href="index.html" class="absolute top-6 left-6 flex items-center gap-2 text-sm hover:underline" style="color: var(--accent-color);"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver al Menú</a>
+            <button id="theme-toggle" class="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-700 transition-colors">
+                <i data-lucide="sun" class="w-6 h-6"></i>
+            </button>
+            <h1 class="text-4xl font-bold mb-2" style="color: var(--accent-color);">Curso de CSS</h1>
+            <p class="mb-12">Selecciona un nivel para empezar a dar vida y estilo a la web.</p>
+            <div id="level-grid"></div>
+        </div>
+        <div id="lesson-panel" class="panel flex-col p-4 md:p-8">
+            <div class="flex-grow w-full max-w-4xl mx-auto flex flex-col">
+                <header class="flex items-center justify-between mb-4">
+                    <h2 id="lesson-title" class="text-2xl md:text-3xl font-bold"></h2>
+                    <button id="close-lesson-btn" class="p-2 rounded-full hover:bg-gray-700">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </header>
+                <div class="w-full progress-bar-bg rounded-full h-2.5 mb-6">
+                    <div id="lesson-progress" class="progress-bar-fill h-2.5 rounded-full" style="width: 10%;"></div>
+                </div>
+                <div id="lesson-content" class="flex-grow prose prose-invert max-w-none prose-p:text-lg prose-headings:text-white prose-strong:text-white overflow-y-auto"></div>
+                <footer class="flex justify-between items-center mt-6">
+                    <button id="prev-btn" class="btn-primary" disabled>Anterior</button>
+                    <span id="lesson-step" class="font-mono">1 / 10</span>
+                    <button id="next-btn" class="btn-primary">Siguiente</button>
+                </footer>
+            </div>
+        </div>
+        <div id="quiz-panel" class="panel flex-col items-center justify-center p-4">
+            <div class="w-full max-w-2xl">
+                <header class="flex justify-between items-center mb-6">
+                    <h2 id="quiz-level-title" class="text-2xl font-bold">Quiz - Nivel 1</h2>
+                    <span id="quiz-progress" class="font-mono text-lg">1/10</span>
+                </header>
+                
+                <!-- Timer -->
+                <div class="timer-container">
+                    <div id="timer-circle" class="timer-circle">
+                        <span id="timer-text" class="timer-text">30</span>
+                    </div>
+                </div>
+                
+                <p id="quiz-question" class="text-xl md:text-2xl text-center mb-8 no-select"></p>
+                <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+        <div id="results-panel" class="panel flex-col items-center justify-center text-center p-4">
+            <i id="results-icon" class="w-24 h-24 mb-6"></i>
+            <h2 id="results-title" class="text-4xl font-bold mb-4"></h2>
+            <p id="results-score" class="text-2xl mb-2"></p>
+            <p id="results-message" class="mb-8"></p>
+            <div class="flex gap-4">
+                <button id="retry-lesson-btn" class="btn-primary">Repetir Lección</button>
+                <button id="next-level-btn" class="btn-primary hidden">Siguiente Nivel</button>
+            </div>
+        </div>
+        
+        <!-- Panel de resultados finales -->
+        <div id="final-results-panel" class="panel flex-col items-center justify-center text-center p-4 hidden">
+            <div class="final-results">
+                <i data-lucide="award" class="w-32 h-32 mb-6 mx-auto" style="color: var(--yellow);"></i>
+                <h2 class="text-4xl font-bold mb-4">¡Curso Completado!</h2>
+                <p class="text-xl mb-6">Has terminado todos los niveles del curso de CSS</p>
+                
+                <div class="final-score" id="final-score">0%</div>
+                
+                <div class="level-scores mb-8">
+                    <div class="level-score passed">
+                        <span>Nivel 1: Dando Estilo a la Web</span>
+                        <span class="score" id="level1-score">0/10</span>
+                    </div>
+                    <div class="level-score passed">
+                        <span>Nivel 2: Selectores Avanzados</span>
+                        <span class="score" id="level2-score">0/10</span>
+                    </div>
+                </div>
+                
+                <div class="certificate">
+                    <h3>Certificado de Finalización</h3>
+                    <p>Este certificado acredita que has completado exitosamente el curso de CSS</p>
+                    <p>Fecha: <span id="certificate-date"></span></p>
+                    <p>Puntuación final: <span id="certificate-score"></span></p>
+                </div>
+                
+                <p class="mt-8 text-lg">¡Felicidades por completar el curso! Tus resultados han sido guardados permanentemente.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // --- DATOS DEL CURSO ---
+    const courseData = [
+        { // Nivel 1
+            title: "Dando Estilo a la Web",
+            lesson: [
+                { title: "¿Qué es CSS?", content: `<p>CSS significa <strong>Cascading Style Sheets</strong>. Si HTML es el esqueleto, CSS es la ropa, el peinado y el maquillaje. Se encarga de todo el aspecto visual.</p>`},
+                { title: "Sintaxis: Selector y Declaración", content: `<p>Una regla CSS consta de un <strong>selector</strong> (a qué elemento aplicamos el estilo) y un <strong>bloque de declaración</strong> (qué estilos aplicamos).</p><div class="console mt-4"><pre>h1 { /* Selector */
+  color: blue; /* Declaración */
+  font-size: 24px; /* Declaración */
+}</pre></div><p>Esta regla hace que todos los <code>&lt;h1&gt;</code> de la página sean azules y de 24px.</p>` },
+                { title: "Tres Formas de Usar CSS", content: `<p>Puedes aplicar CSS de tres maneras: <strong>en línea</strong> (con el atributo <code>style</code>), <strong>interno</strong> (con la etiqueta <code>&lt;style&gt;</code> en el <code>&lt;head&gt;</code>) o <strong>externo</strong> (en un archivo <code>.css</code> separado). En este curso nos enfocaremos en el interno.</p>` },
+                { title: "Colores", content: `<p>Puedes definir colores por su nombre (<code>red</code>), en hexadecimal (<code>#FF0000</code>) o con RGB (<code>rgb(255, 0, 0)</code>). La propiedad para el color del texto es <code>color</code>.</p><div class="console mt-4"><pre>h1 {
+  color: red; /* Nombre */
+  background-color: #00FF00; /* Hexadecimal */
+  border-color: rgb(0, 0, 255); /* RGB */
+}</pre></div>` },
+                { title: "Fondos", content: `<p>Para cambiar el color de fondo de un elemento, usas la propiedad <code>background-color</code>.</p><div class="console mt-4"><pre>body {
+  background-color: lightblue;
+}
+
+div {
+  background-color: #f0f0f0;
+}</pre></div>` },
+                { title: "Selectores de Clase", content: `<p>Para aplicar un estilo a elementos específicos, usas <strong>clases</strong>. En HTML: <code>&lt;p class="destacado"&gt;...&lt;/p&gt;</code>. En CSS, seleccionas la clase con un punto: <code>.destacado { color: orange; }</code></p><div class="console mt-4"><pre>.destacado {
+  color: orange;
+  font-weight: bold;
+}</pre></div>` },
+                { title: "Selectores de ID", content: `<p>Un <strong>ID</strong> es un identificador único para un solo elemento. En HTML: <code>&lt;div id="menu-principal"&gt;...&lt;/div&gt;</code>. En CSS, lo seleccionas con una almohadilla: <code>#menu-principal { background-color: #333; }</code>. ¡Un ID solo se puede usar una vez por página!</p><div class="console mt-4"><pre>#menu-principal {
+  background-color: #333;
+  color: white;
+}</pre></div>` },
+                { title: "Comentarios en CSS", content: `<p>Al igual que en HTML, puedes dejar comentarios que el navegador ignorará. En CSS, se escriben entre <code>/*</code> y <code>*/</code>. Ejemplo: <code>/* Esto es un comentario */</code></p><div class="console mt-4"><pre>/* Esto es un comentario de una línea */
+
+/*
+  Esto es un comentario
+  de varias líneas
+*/
+
+h1 {
+  color: blue; /* Comentario al final de línea */
+}</pre></div>` },
+                { title: "La Cascada", content: `<p>El nombre "Cascading" (en cascada) es importante. Significa que los estilos se aplican en un orden de prioridad. Por ejemplo, un estilo de ID es más específico y "gana" a un estilo de clase si ambos apuntan al mismo elemento.</p><div class="console mt-4"><pre>p {
+  color: black; /* Aplicado a todos los párrafos */
+}
+
+.destacado {
+  color: orange; /* Aplicado a párrafos con clase destacado */
+}
+
+#especial {
+  color: red; /* Aplicado al párrafo con id especial */
+}</pre></div>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Ya sabes cómo aplicar estilos básicos, seleccionar elementos de diferentes maneras y entiendes el principio de la cascada. ¡Demuéstralo en el quiz!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué significa CSS?", options: ["Cascading Style Sheets", "Creative Style System", "Computer Styling Syntax"], answer: "Cascading Style Sheets" },
+                { question: "¿Qué propiedad cambia el color del texto?", options: ["background-color", "font-color", "color"], answer: "color" },
+                { question: "¿Qué símbolo se usa para seleccionar una clase?", options: ["# (almohadilla)", ". (punto)", "* (asterisco)"], answer: ". (punto)" },
+                { question: "¿Qué símbolo se usa para seleccionar un ID?", options: ["# (almohadilla)", ". (punto)", "& (ampersand)"], answer: "# (almohadilla)" },
+                { question: "¿Cuántas veces se puede usar el mismo ID en una página HTML?", options: ["Infinitas", "Tantas como clases", "Solo una vez"], answer: "Solo una vez" },
+                { question: "¿Cuál es la forma correcta de escribir un comentario en CSS?", options: ["// comentario", "<!-- comentario -->", "/* comentario */"], answer: "/* comentario */" },
+                { question: "La 'C' en CSS se refiere a...", options: ["Color", "Cascada", "Creatividad"], answer: "Cascada" },
+                { question: "¿Qué es 'h1' en la regla 'h1 { color: red; }'?", options: ["Propiedad", "Valor", "Selector"], answer: "Selector" },
+                { question: "¿Qué es '{ color: red; }' en la misma regla?", options: ["Bloque de declaración", "Selector", "Atributo"], answer: "Bloque de declaración" },
+                { question: "¿Qué propiedad cambia el color de fondo?", options: ["color", "background-color", "fill-color"], answer: "background-color" },
+            ]
+        },
+        { // Nivel 2
+            title: "Selectores Avanzados",
+            lesson: [
+                { title: "Selectores de Atributo", content: `<p>Los selectores de atributo permiten seleccionar elementos basados en sus atributos. Por ejemplo, <code>[type="text"]</code> selecciona todos los inputs de tipo texto.</p><div class="console mt-4"><pre>input[type="email"] {
+  border: 2px solid blue;
+}
+
+a[target="_blank"] {
+  color: purple;
+}</pre></div>` },
+                { title: "Selectores de Pseudo-clase", content: `<p>Las pseudo-clases permiten seleccionar elementos en estados específicos, como <code>:hover</code>, <code>:focus</code>, <code>:nth-child()</code>.</p><div class="console mt-4"><pre>button:hover {
+  background-color: lightblue;
+}
+
+input:focus {
+  border-color: green;
+  outline: none;
+}</pre></div>` },
+                { title: "Selectores de Pseudo-elemento", content: `<p>Los pseudo-elementos permiten seleccionar partes específicas de un elemento, como <code>::before</code>, <code>::after</code>, <code>::first-letter</code>.</p><div class="console mt-4"><pre>p::first-letter {
+  font-size: 2em;
+  color: red;
+}
+
+p::before {
+  content: "★ ";
+  color: gold;
+}</pre></div>` },
+                { title: "Selectores Combinadores", content: `<p>Los combinadores permiten seleccionar elementos basados en su relación con otros. Incluyen descendiente (<code> </code>), hijo directo (<code>></code>), hermano adyacente (<code>+</code>) y hermano general (<code>~</code>).</p><div class="console mt-4"><pre>div > p {
+  color: red; /* Solo párrafos hijos directos de div */
+}
+
+h1 + p {
+  margin-top: 0; /* Párrafo inmediatamente después de h1 */
+}</pre></div>` },
+                { title: "Selectores de Grupo", content: `<p>Puedes agrupar selectores separados por comas para aplicar el mismo estilo a múltiples elementos.</p><div class="console mt-4"><pre>h1, h2, h3 {
+  font-weight: bold;
+  color: navy;
+}</pre></div>` },
+                { title: "Especificidad de Selectores", content: `<p>La especificidad determina qué regla CSS se aplica cuando hay conflictos. ID > Clase > Elemento.</p><div class="console mt-4"><pre>/* Especificidad: 1 (elemento) */
+p { color: black; }
+
+/* Especificidad: 10 (clase) */
+.destacado { color: orange; }
+
+/* Especificidad: 100 (ID) */
+#especial { color: red; }</pre></div>` },
+                { title: "Selectores Universales", content: `<p>El selector universal <code>*</code> selecciona todos los elementos. Se usa con cuidado para resetear estilos.</p><div class="console mt-4"><pre>* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}</pre></div>` },
+                { title: "Selectores de Negación", content: `<p>El selector <code>:not()</code> selecciona elementos que NO coinciden con el selector dentro de los paréntesis.</p><div class="console mt-4"><pre>p:not(.especial) {
+  color: gray;
+}
+
+input:not([type="submit"]) {
+  border: 1px solid #ccc;
+}</pre></div>` },
+                { title: "Selectores de Nth-child", content: `<p><code>:nth-child()</code> selecciona elementos basados en su posición entre hermanos. Puede usar números, palabras clave o fórmulas.</p><div class="console mt-4"><pre>li:nth-child(odd) {
+  background-color: lightgray; /* Elementos impares */
+}
+
+tr:nth-child(even) {
+  background-color: #f9f9f9; /* Filas pares */
+}
+
+li:nth-child(3n) {
+  color: blue; /* Cada tercer elemento */
+}</pre></div>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Has dominado los selectores avanzados. ¡Pon a prueba tus conocimientos!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué selector selecciona elementos con un atributo específico?", options: ["[atributo]", ":atributo", ".atributo", "#atributo"], answer: "[atributo]" },
+                { question: "¿Cuál es la pseudo-clase para cuando el mouse está sobre un elemento?", options: [":active", ":hover", ":focus", ":visited"], answer: ":hover" },
+                { question: "¿Qué pseudo-elemento selecciona la primera letra de un texto?", options: ["::first-line", "::first-letter", "::before", "::after"], answer: "::first-letter" },
+                { question: "¿Qué combinador selecciona hijos directos?", options: [" ", ">", "+", "~"], answer: ">" },
+                { question: "¿Cómo agrupas selectores para aplicar el mismo estilo?", options: ["Con espacios", "Con comas", "Con puntos", "Con almohadillas"], answer: "Con comas" },
+                { question: "¿Qué tiene mayor especificidad?", options: ["Selector de elemento", "Selector de clase", "Selector de ID", "Selector universal"], answer: "Selector de ID" },
+                { question: "¿Qué hace el selector universal?", options: ["Selecciona todos los elementos", "Selecciona el primer elemento", "Selecciona elementos universales", "No existe"], answer: "Selecciona todos los elementos" },
+                { question: "¿Qué selector niega una condición?", options: [":not()", ":none", ":except", ":without"], answer: ":not()" },
+                { question: "¿Qué hace :nth-child(2n+1)?", options: ["Selecciona pares", "Selecciona impares", "Selecciona múltiplos de 2", "Selecciona el primero"], answer: "Selecciona impares" },
+                { question: "¿Cuál es la especificidad más baja?", options: ["ID", "Clase", "Elemento", "Universal"], answer: "Universal" }
+            ]
+        }
+    ];
+    
+    // --- LÓGICA DE LA APLICACIÓN ---
+    let currentLevel = 0;
+    let unlockedLevel = 1;
+    let completedLevels = [];
+    let currentLessonStep = 0;
+    let currentQuizQuestion = 0;
+    let score = 0;
+    let quizTimer;
+    let timeLeft = 30;
+    let quizScores = [0, 0]; // Para almacenar puntuaciones de cada nivel
+    const COURSE_ID = 'css';
+    const panels = {
+        levelSelection: document.getElementById('level-selection-panel'),
+        lesson: document.getElementById('lesson-panel'),
+        quiz: document.getElementById('quiz-panel'),
+        results: document.getElementById('results-panel'),
+        finalResults: document.getElementById('final-results-panel')
+    };
+    
+    // Función para verificar si el curso está completo
+    function isCourseComplete() {
+        return localStorage.getItem(`${COURSE_ID}_courseComplete`) === 'true';
+    }
+    
+    // Función para marcar el curso como completo
+    function markCourseComplete() {
+        localStorage.setItem(`${COURSE_ID}_courseComplete`, 'true');
+    }
+    
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') document.documentElement.classList.remove('dark');
+    
+    function showPanel(panelName) {
+        Object.values(panels).forEach(p => p.classList.remove('active'));
+        panels[panelName].classList.add('active');
+        lucide.createIcons();
+    }
+    
+    function saveProgress() {
+        localStorage.setItem(`${COURSE_ID}_levelUnlocked`, unlockedLevel);
+        localStorage.setItem(`${COURSE_ID}_completedLevels`, JSON.stringify(completedLevels));
+        localStorage.setItem(`${COURSE_ID}_quizScores`, JSON.stringify(quizScores));
+    }
+    
+    function loadProgress() {
+        const savedUnlocked = localStorage.getItem(`${COURSE_ID}_levelUnlocked`);
+        if (savedUnlocked) unlockedLevel = parseInt(savedUnlocked, 10);
+        
+        const savedCompleted = localStorage.getItem(`${COURSE_ID}_completedLevels`);
+        if (savedCompleted) completedLevels = JSON.parse(savedCompleted);
+        
+        const savedQuizScores = localStorage.getItem(`${COURSE_ID}_quizScores`);
+        if (savedQuizScores) quizScores = JSON.parse(savedQuizScores);
+    }
+    
+    function renderLevelSelection() {
+        const levelGrid = document.getElementById('level-grid');
+        levelGrid.innerHTML = '';
+        
+        // Mostrar solo 2 niveles
+        for (let i = 1; i <= 2; i++) {
+            const levelIndex = i - 1;
+            const node = document.createElement('div');
+            node.className = 'level-node';
+            let status = 'locked';
+            let icon = 'lock';
+            
+            if (i < unlockedLevel || completedLevels.includes(levelIndex)) {
+                status = 'completed';
+                icon = 'check';
+            }
+            
+            if (i === unlockedLevel && !completedLevels.includes(levelIndex)) {
+                status = 'unlocked';
+                icon = 'play';
+            }
+            
+            node.classList.add(status);
+            node.innerHTML = `
+                <div class="level-icon-wrapper">
+                    <i data-lucide="${icon}" class="w-8 h-8"></i>
+                </div>
+                <span class="level-number">Nivel ${i}</span>`;
+                
+            if(status !== 'locked') {
+                node.onclick = () => startLevel(levelIndex);
+            }
+            
+            levelGrid.appendChild(node);
+        }
+        lucide.createIcons();
+    }
+    
+    function startLevel(levelIndex) {
+        currentLevel = levelIndex;
+        currentLessonStep = 0;
+        renderLesson();
+        showPanel('lesson');
+    }
+    
+    function renderLesson() {
+        const levelData = courseData[currentLevel];
+        const stepData = levelData.lesson[currentLessonStep];
+        document.getElementById('lesson-title').textContent = `Nivel ${currentLevel + 1}: ${stepData.title}`;
+        document.getElementById('lesson-content').innerHTML = stepData.content;
+        document.getElementById('lesson-step').textContent = `${currentLessonStep + 1} / ${levelData.lesson.length}`;
+        const progress = ((currentLessonStep + 1) / levelData.lesson.length) * 100;
+        document.getElementById('lesson-progress').style.width = `${progress}%`;
+        const prevBtn = document.getElementById('prev-btn');
+        prevBtn.disabled = currentLessonStep === 0;
+        document.getElementById('next-btn').textContent = (currentLessonStep === levelData.lesson.length - 1) ? 'Iniciar Quiz' : 'Siguiente';
+    }
+    
+    function startQuiz() {
+        currentQuizQuestion = 0;
+        score = 0;
+        timeLeft = 30;
+        startTimer();
+        renderQuizQuestion();
+        showPanel('quiz');
+    }
+    
+    function startTimer() {
+        clearInterval(quizTimer);
+        updateTimerDisplay();
+        
+        quizTimer = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            
+            if (timeLeft <= 0) {
+                clearInterval(quizTimer);
+                handleTimeout();
+            }
+        }, 1000);
+    }
+    
+    function updateTimerDisplay() {
+        const timerText = document.getElementById('timer-text');
+        const timerCircle = document.getElementById('timer-circle');
+        
+        timerText.textContent = timeLeft;
+        
+        // Cambiar color según el tiempo restante
+        timerCircle.classList.remove('timer-warning', 'timer-danger');
+        if (timeLeft <= 10) {
+            timerCircle.classList.add('timer-danger');
+        } else if (timeLeft <= 15) {
+            timerCircle.classList.add('timer-warning');
+        }
+    }
+    
+    function handleTimeout() {
+        // Deshabilitar todas las opciones
+        const options = document.querySelectorAll('.quiz-option');
+        options.forEach(opt => {
+            opt.classList.add('disabled');
+        });
+        
+        // Mostrar la respuesta correcta
+        const questionData = courseData[currentLevel].quiz[currentQuizQuestion];
+        options.forEach(opt => {
+            if (opt.textContent.includes(questionData.answer)) {
+                opt.classList.add('correct');
+            }
+        });
+        
+        // Pasar a la siguiente pregunta después de un breve retraso
+        setTimeout(() => {
+            currentQuizQuestion++;
+            if (currentQuizQuestion < courseData[currentLevel].quiz.length) {
+                timeLeft = 30;
+                startTimer();
+                renderQuizQuestion();
+            } else {
+                showResults();
+            }
+        }, 1500);
+    }
+    
+    function renderQuizQuestion() {
+        const levelData = courseData[currentLevel];
+        const questionData = levelData.quiz[currentQuizQuestion];
+        document.getElementById('quiz-level-title').textContent = `Quiz - Nivel ${currentLevel + 1}`;
+        document.getElementById('quiz-progress').textContent = `${currentQuizQuestion + 1}/${levelData.quiz.length}`;
+        document.getElementById('quiz-question').textContent = questionData.question;
+        const optionsContainer = document.getElementById('quiz-options');
+        optionsContainer.innerHTML = '';
+
+        // Crear letras fijas en orden a, b, c, d
+        const letters = ['a', 'b', 'c', 'd'];
+
+        // Barajar las opciones antes de asignarlas a las letras
+        const shuffledOptions = [...questionData.options].sort(() => Math.random() - 0.5);
+
+        // Crear opciones con letras fijas pero contenido aleatorio
+        letters.forEach((letter, index) => {
+            const optionButton = document.createElement('button');
+            optionButton.textContent = `${letter}) ${shuffledOptions[index]}`;
+            optionButton.className = 'quiz-option p-4 rounded-lg text-left no-select';
+            optionButton.onclick = () => checkAnswer(optionButton, shuffledOptions[index], questionData.answer);
+            optionsContainer.appendChild(optionButton);
+        });
+    }
+    
+    function checkAnswer(button, selectedAnswer, correctAnswer) {
+        clearInterval(quizTimer);
+        
+        const options = document.querySelectorAll('.quiz-option');
+        options.forEach(opt => {
+            opt.classList.add('disabled');
+            if (opt.textContent.includes(correctAnswer)) {
+                opt.classList.add('correct');
+            } else if (opt.textContent === selectedAnswer) {
+                opt.classList.add('incorrect');
+            }
+        });
+        
+        if (selectedAnswer === correctAnswer) score++;
+        
+        setTimeout(() => {
+            currentQuizQuestion++;
+            if (currentQuizQuestion < courseData[currentLevel].quiz.length) {
+                timeLeft = 30;
+                startTimer();
+                renderQuizQuestion();
+            } else {
+                showResults();
+            }
+        }, 1500);
+    }
+    
+    function showResults() {
+        clearInterval(quizTimer);
+        
+        const passed = score >= (courseData[currentLevel].quiz.length * 0.7);
+        const resultsIcon = document.getElementById('results-icon');
+        document.getElementById('results-title').textContent = passed ? '¡Felicidades!' : 'Sigue Intentando';
+        resultsIcon.setAttribute('data-lucide', passed ? 'award' : 'repeat');
+        resultsIcon.style.color = passed ? 'var(--green)' : 'var(--yellow)';
+        document.getElementById('results-score').textContent = `Tu puntuación: ${score} / ${courseData[currentLevel].quiz.length}`;
+        document.getElementById('results-message').textContent = passed 
+            ? '¡Has desbloqueado el siguiente nivel!' 
+            : `Necesitas al menos ${Math.ceil(courseData[currentLevel].quiz.length * 0.7)} respuestas correctas para pasar. ¡No te rindas!`;
+        
+        // Guardar la puntuación del nivel
+        quizScores[currentLevel] = score;
+        saveProgress();
+        
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        if (passed) {
+            if (!completedLevels.includes(currentLevel)) {
+                completedLevels.push(currentLevel);
+            }
+            if (unlockedLevel <= currentLevel + 1) {
+                unlockedLevel = currentLevel + 2;
+            }
+            saveProgress();
+            
+            // Verificar si todos los niveles están completos
+            if (completedLevels.length >= 2) {
+                markCourseComplete();
+                showFinalResults();
+                return;
+            }
+            
+            nextLevelBtn.classList.remove('hidden');
+        } else {
+            nextLevelBtn.classList.add('hidden');
+        }
+        
+        showPanel('results');
+    }
+    
+    function showFinalResults() {
+        // Calcular puntuación final
+        const totalQuestions = 20; // 10 preguntas por nivel × 2 niveles
+        const totalScore = quizScores.reduce((sum, score) => sum + score, 0);
+        const percentage = Math.round((totalScore / totalQuestions) * 100);
+        
+        // Actualizar elementos del DOM
+        document.getElementById('final-score').textContent = `${percentage}%`;
+        document.getElementById('level1-score').textContent = `${quizScores[0]}/10`;
+        document.getElementById('level2-score').textContent = `${quizScores[1]}/10`;
+        document.getElementById('certificate-date').textContent = new Date().toLocaleDateString();
+        document.getElementById('certificate-score').textContent = `${percentage}%`;
+        
+        showPanel('finalResults');
+    }
+    
+    // Event Listeners
+    document.getElementById('next-btn').addEventListener('click', () => {
+        if (currentLessonStep < courseData[currentLevel].lesson.length - 1) {
+            currentLessonStep++;
+            renderLesson();
+        } else {
+            startQuiz();
+        }
+    });
+    
+    document.getElementById('prev-btn').addEventListener('click', () => {
+        if (currentLessonStep > 0) {
+            currentLessonStep--;
+            renderLesson();
+        }
+    });
+    
+    document.getElementById('close-lesson-btn').addEventListener('click', () => {
+        renderLevelSelection();
+        showPanel('levelSelection');
+    });
+    
+    document.getElementById('retry-lesson-btn').addEventListener('click', () => startLevel(currentLevel));
+    
+    document.getElementById('next-level-btn').addEventListener('click', () => {
+        if(currentLevel + 1 < courseData.length){
+            startLevel(currentLevel + 1);
+        } else {
+             renderLevelSelection();
+             showPanel('levelSelection');
+        }
+    });
+    
+    // --- LÓGICA DE TEMA (Día/Noche) ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.querySelector('#theme-toggle i');
+    
+    function updateTheme(theme) {
+        if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+        } else {
+            document.documentElement.classList.remove('dark');
+            if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+        }
+        localStorage.setItem('theme', theme);
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    }
+    
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            updateTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+    }
+    
+    // Inicialización de la aplicación
+    document.addEventListener('DOMContentLoaded', () => {
+        loadProgress();
+        
+        // Verificar si el curso está completo
+        if (isCourseComplete()) {
+            showFinalResults();
+        } else {
+            renderLevelSelection();
+            showPanel('levelSelection');
+        }
+        
+        // Carga el tema guardado
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        updateTheme(savedTheme);
+        
+        // Inicializar iconos de lucide
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+    </script>
+</body>
+</html>
